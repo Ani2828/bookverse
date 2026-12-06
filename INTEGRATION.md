@@ -41,6 +41,21 @@ The Android APK loads the hosted web app and does not include an offline copy. T
 
 Optional email sign-in and manual cloud sync are wired into Dashboard → Account. Sync uploads PDFs and library records only when the signed-in user presses its button. The migration in `supabase/migrations/202612050001_bookverse_sync.sql` has been applied to the configured Supabase project. Sync merges records and currently does not propagate deletions.
 
+## Account sign-in setup
+
+Email/password, Google OAuth, and phone OTP use server routes and HttpOnly session cookies. Email confirmation and Google OAuth use Supabase PKCE: the short-lived verifier stays in an HttpOnly, same-site cookie, and only the one-time authorization code is exchanged by the server. Do not put provider secrets or a Supabase service-role key in the app's public environment variables.
+
+The configured Supabase Auth URL settings should include:
+
+- Site URL: `https://bookverse-alpha-henna.vercel.app`
+- Redirect URLs: `https://bookverse-alpha-henna.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`
+
+To enable Google sign-in, create a **Web application** OAuth client in Google Cloud Console. Add `https://adhobflhmyzttsreslji.supabase.co/auth/v1/callback` as its authorized redirect URI. In Supabase → Authentication → Sign In / Providers → Google, enable Google and enter the client ID and client secret. Keep the secret in Supabase only. The app's `/api/account/oauth` route handles the return to BOOKVERSE.
+
+To enable phone sign-in, enable Phone in Supabase Auth and configure an SMS provider (for example, Twilio) with that provider's account credentials and an OTP message template containing `{{ .Code }}`. SMS delivery may incur charges and the provider may require a verified destination number while in trial mode.
+
+The app-side code for both methods is ready, but provider logins cannot succeed until those dashboard credentials are supplied. The required Google client ID/secret and SMS provider credentials are intentionally not committed to this repository or `.env.example`.
+
 ## Hook-up (in your src/app/page.tsx or a client wrapper)
 ```tsx
 "use client";

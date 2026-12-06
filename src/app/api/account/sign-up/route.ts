@@ -1,4 +1,4 @@
-import { accountUser, callSupabaseAuth, isSameOriginJsonRequest, saveSupabaseSession, type SupabaseSession } from "@/lib/supabase/server-auth";
+import { accountUser, callSupabaseAuth, clearPkceVerifier, createPkcePair, isSameOriginJsonRequest, savePkceVerifier, saveSupabaseSession, type SupabaseSession } from "@/lib/supabase/server-auth";
 
 export async function POST(request: Request) {
   if (!isSameOriginJsonRequest(request)) return Response.json({ error: "This sign-up request could not be verified." }, { status: 403 });
@@ -12,11 +12,19 @@ export async function POST(request: Request) {
   }
 
   const callback = new URL("/auth/callback", request.url).toString();
-  const result = await callSupabaseAuth<SupabaseSession>(`signup?redirect_to=${encodeURIComponent(callback)}`, { body: { email, password } });
+  const { verifier, challenge } = createPkcePair();
+  await savePkceVerifier(verifier);
+  const result = await callSupabaseAuth<SupabaseSession>(`signup?redirect_to=${encodeURIComponent(callback)}`, {
+    body: { email, password, code_challenge: challenge, code_challenge_method: "s256" },
+  });
   if (!result.ok || !result.data) {
+    await clearPkceVerifier();
     return Response.json({ error: result.message }, { status: result.status === 503 ? 503 : result.status === 429 ? 429 : 400 });
   }
-  if (result.data.access_token && result.data.refresh_token) await saveSupabaseSession(result.data);
+  if (result.data.access_token && result.data.refresh_token) {
+    await saveSupabaseSession(result.data);
+    await clearPkceVerifier();
+  }
   return Response.json({
     user: result.data.access_token ? accountUser(result.data.user) : null,
     message: result.data.access_token

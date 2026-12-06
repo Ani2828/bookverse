@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
+import { createHash, randomBytes } from "node:crypto";
 
 const ACCESS_COOKIE = "bookverse-access";
 const REFRESH_COOKIE = "bookverse-refresh";
+const PKCE_COOKIE = "bookverse-pkce-verifier";
 
 export type SupabaseUser = { id: string; email?: string | null };
 export type SupabaseSession = {
@@ -72,6 +74,29 @@ export async function clearSupabaseSessionCookies() {
   const store = await cookies();
   store.delete(ACCESS_COOKIE);
   store.delete(REFRESH_COOKIE);
+}
+
+export function createPkcePair() {
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  return { verifier, challenge };
+}
+
+export async function savePkceVerifier(verifier: string) {
+  const store = await cookies();
+  store.set(PKCE_COOKIE, verifier, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 10 * 60,
+  });
+}
+
+export async function readPkceVerifier() {
+  const store = await cookies();
+  return store.get(PKCE_COOKIE)?.value;
+}
+
+export async function clearPkceVerifier() {
+  const store = await cookies();
+  store.delete(PKCE_COOKIE);
 }
 
 export function isSameOriginJsonRequest(request: Request) {

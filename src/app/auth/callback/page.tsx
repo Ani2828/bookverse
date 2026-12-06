@@ -14,10 +14,20 @@ export default function AuthCallbackPage() {
       const query = new URLSearchParams(window.location.search);
       const providerError = params.get("error_description") || query.get("error_description") || query.get("error");
       if (providerError) throw new Error(providerError.replaceAll("+", " "));
+      const code = query.get("code");
+      if (code) {
+        window.history.replaceState(null, "", window.location.pathname);
+        const response = await fetch("/api/account/session", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }),
+        });
+        const data = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(data.error || "Could not finish signing in.");
+        if (active) window.location.replace("/dashboard?account=connected");
+        return;
+      }
       const access_token = params.get("access_token");
       const refresh_token = params.get("refresh_token");
       if (!access_token || !refresh_token) {
-        if (query.has("code")) throw new Error("This confirmation link uses an unsupported sign-in format. Request a fresh link and try again.");
         throw new Error("The sign-in link is incomplete or expired. Request a fresh link and try again.");
       }
       const response = await fetch("/api/account/session", {
