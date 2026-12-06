@@ -39,6 +39,23 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
       .sort((a, b) => b.addedAt - a.addedAt);
   }, [lib.books, query, collection]);
 
+  const shelves = useMemo(() => {
+    if (collection !== "all") {
+      const name = collection === "favorites"
+        ? "Favorites"
+        : lib.collections.find((item) => item.id === collection)?.name ?? "My shelf";
+      return [{ id: collection, name, books: visible }];
+    }
+
+    const knownCollections = new Set(lib.collections.map((item) => item.id));
+    const grouped = lib.collections
+      .map((item) => ({ id: item.id, name: item.name, books: visible.filter((book) => book.collectionId === item.id) }))
+      .filter((shelf) => shelf.books.length > 0);
+    const looseBooks = visible.filter((book) => !book.collectionId || !knownCollections.has(book.collectionId));
+    if (looseBooks.length) grouped.unshift({ id: "my-shelf", name: "My reading shelf", books: looseBooks });
+    return grouped;
+  }, [collection, lib.collections, visible]);
+
   async function handleFiles(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
@@ -163,9 +180,9 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
         </div>
 
         {lib.recent.length > 0 && !query && collection === "all" && (
-          <div className="mb-10">
+          <div className="bookverse-continue-shelf mb-10">
             <h2 className="mb-4 inline-flex items-center gap-2 font-serif text-xl"><BookOpen size={18} /> Continue reading</h2>
-            <div className="flex gap-6 overflow-x-auto pb-4">
+            <div className="bookverse-shelf-row bookverse-shelf-row-scroll">
               {lib.recent.map((b) => (
                 <BookCard key={b.id} book={b} onOpen={open} onToggleFavorite={lib.toggleFavorite} onDelete={lib.removeBook} onEdit={startEditing} />
               ))}
@@ -222,20 +239,27 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
         {lib.loading ? (
           <p className="py-16 text-center text-[var(--workspace-muted)]">Opening your library…</p>
         ) : visible.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--workspace-border)] py-16 text-center">
-            <p className="font-serif text-lg">{lib.books.length === 0 ? "Your shelf is empty" : "No books match"}</p>
-            <p className="mt-1 text-sm text-[var(--workspace-muted)]">
-              {lib.books.length === 0 ? "Upload an academic PDF to place your first book on the shelf." : "Try a different search or collection."}
+          <div className="bookverse-empty-shelf">
+            <span className="bookverse-empty-shelf-icon"><BookOpen size={25} /></span>
+            <p className="font-serif text-xl">{lib.books.length === 0 ? "A little room for your first book" : collection !== "all" && collection !== "favorites" && !query ? "This shelf is ready for a book" : "No books match"}</p>
+            <p className="mt-1 max-w-md text-sm text-[var(--workspace-muted)]">
+              {lib.books.length === 0 ? "Upload a PDF and it will have a place on your shelf." : collection !== "all" && collection !== "favorites" && !query ? `Upload a PDF to add it to ${shelves[0]?.name ?? "this collection"}.` : "Try another title, author, or collection."}
             </p>
+            {(lib.books.length === 0 || (collection !== "all" && collection !== "favorites" && !query)) && <button type="button" onClick={() => fileInput.current?.click()} className="mt-5 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-900 hover:bg-amber-300"><Upload size={15} /> Add a book to this shelf</button>}
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-8 gap-y-12">
-            {visible.map((b) => (
-              <div key={b.id} className="relative pb-4">
-              <BookCard book={b} onOpen={open} onToggleFavorite={lib.toggleFavorite} onDelete={lib.removeBook} onEdit={startEditing} />
-                {/* wooden shelf under each book */}
-                <div className="bookverse-shelf-board pointer-events-none absolute -bottom-1 -left-4 -right-4 h-3 rounded-sm" aria-hidden="true" />
-              </div>
+          <div className="bookverse-shelf-stack">
+            {shelves.map((shelf, index) => (
+              <section key={shelf.id} className="bookverse-collection-shelf" aria-label={`${shelf.name} bookshelf`}>
+                <header className="bookverse-collection-heading">
+                  <span className="bookverse-collection-mark"><Library size={18} /></span>
+                  <div><p className="bookverse-collection-kicker">COLLECTION SHELF · {String(index + 1).padStart(2, "0")}</p><h2>{shelf.name}</h2></div>
+                  <span className="bookverse-collection-count">{shelf.books.length} {shelf.books.length === 1 ? "book" : "books"}</span>
+                </header>
+                <div className="bookverse-shelf-row">
+                  {shelf.books.map((book) => <BookCard key={book.id} book={book} onOpen={open} onToggleFavorite={lib.toggleFavorite} onDelete={lib.removeBook} onEdit={startEditing} />)}
+                </div>
+              </section>
             ))}
           </div>
         )}
@@ -269,3 +293,4 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
     </section>
   );
 }
+
