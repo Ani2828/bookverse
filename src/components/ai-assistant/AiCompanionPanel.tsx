@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Copy, Loader2, Send, Sparkles, StickyNote } from "lucide-react";
 import { AI_ACTIONS, type AiAction, type ContextChunk } from "@/lib/gemini/prompts";
 import { pickRelevantChunks } from "@/lib/gemini/retrieve";
@@ -51,6 +52,7 @@ export function AiCompanionPanel({ bookTitle, currentPage, selectedText, pageChu
     <aside aria-label="AI reading companion" className="flex h-full w-full min-w-0 flex-col gap-3 bg-stone-900 p-4 text-sm text-amber-50">
       <h2 className="inline-flex items-center gap-2 font-serif text-lg"><Sparkles size={18} className="text-amber-300" /> Companion</h2>
       <p className="text-xs text-amber-200/60">Page {currentPage} · answers use this book&apos;s text</p>
+      <p className="rounded-md border border-amber-200/15 bg-amber-100/5 p-2 text-[11px] leading-relaxed text-amber-100/70">AI requests send selected text and excerpts to Google Gemini. Free-tier prompts may be used to improve Google products; avoid sensitive material. <Link className="underline underline-offset-2" href="/privacy">Privacy</Link></p>
 
       {selectedText ? (
         <blockquote className="max-h-24 overflow-auto rounded-md border-l-4 border-amber-400 bg-white/5 p-2 text-xs italic">

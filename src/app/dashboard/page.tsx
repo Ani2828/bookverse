@@ -160,6 +160,10 @@ export default function DashboardPage() {
         )}
 
         {active === "Settings" && <section className="mx-auto w-full max-w-6xl"><h1 className="mb-5 font-serif text-3xl font-bold">Settings</h1><ReaderSettingsPanel layout="page" settings={settings} onChange={update} /></section>}
+        <footer className="mx-auto mt-12 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
+          <span>BOOKVERSE · Your reading stays in your hands.</span>
+          <nav aria-label="Legal" className="flex gap-4"><Link href="/privacy" className="underline-offset-2 hover:underline">Privacy</Link><Link href="/terms" className="underline-offset-2 hover:underline">Terms</Link></nav>
+        </footer>
       </main>
 
       {error && <div role="alert" className="fixed bottom-4 left-1/2 z-[150] max-w-xl -translate-x-1/2 rounded-xl bg-red-950 px-4 py-3 text-sm text-white shadow-xl">{error}<button className="ml-4 underline" onClick={() => setError("")}>Dismiss</button></div>}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { BookOpenCheck, Brain, Layers3, Loader2, NotebookPen, Trash2 } from "lucide-react";
 import type { BookRecord } from "@/types/library";
@@ -182,7 +183,7 @@ export function StudyWorkspace({ books, loadPdfFile, onOpenLibrary }: {
               End page
               <input type="number" min={pageStart} max={maxStudyPage} value={effectivePageEnd} onChange={(event) => changeEndPage(event.target.value)} className="w-full min-w-0 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-bg)] px-3 py-2.5 text-sm text-[var(--workspace-fg)]" />
             </label>
-            <p className="text-xs text-[var(--workspace-muted)] sm:col-span-2 xl:col-span-3">Study context: pages {pageStart}–{effectivePageEnd} ({effectivePageEnd - pageStart + 1} pages, up to {STUDY_PAGE_RANGE}). The PDF stays on this device; generating a set sends extracted text from these pages to the configured Gemini service.</p>
+            <p className="text-xs text-[var(--workspace-muted)] sm:col-span-2 xl:col-span-3">Study context: pages {pageStart}–{effectivePageEnd} ({effectivePageEnd - pageStart + 1} pages, up to {STUDY_PAGE_RANGE}). The PDF stays on this device; generating a set sends extracted text from these pages to Google Gemini. Free-tier prompts may be used to improve Google products; avoid sensitive material. <Link className="underline underline-offset-2" href="/privacy">Privacy</Link></p>
           </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

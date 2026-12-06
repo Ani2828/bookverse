@@ -16,6 +16,7 @@ Reader settings are stored in localStorage. Library sync is optional and user-tr
 - Page turns use the installed `react-pageflip` / StPageFlip engine on captured PDF page canvases;
   the main PDF rendering, text selection and annotation layers remain in the reader.
 - `POST /api/ai/study` powers the companion and Study workspace. A live Gemini smoke request using synthetic text returned a response; no PDF text was sent for this check.
+- `/privacy` and `/terms` explain local storage, optional cloud sync, and AI data use. The active AI route checks same-origin JSON requests, rejects oversized bodies, and caps generated output; the unused legacy AI route was removed.
 - The app has a web manifest and responsive mobile layout. A debug-signed Android APK is built at `artifacts/BOOKVERSE-debug.apk`; it loads the production web app and needs internet access.
 - Manual browser review covered opening the supplied PDF, turning pages, the bookshelf, the dashboard Study screen,
   the 20-page study range, responsive navigation, and the narrow-screen reader drawer. It did not exercise native installation flow.
@@ -39,7 +40,7 @@ Reader settings are stored in localStorage. Library sync is optional and user-tr
 ## Current limitations
 The Android APK loads the hosted web app and does not include an offline copy. The debug APK is for direct installation; publishing to Google Play needs a signed release package and Play Console setup. Extending the page-flip engine to directly host interactive PDF page layers remains planned.
 
-Optional email sign-in and manual cloud sync are wired into Dashboard → Account. Sync uploads PDFs and library records only when the signed-in user presses its button. The migration in `supabase/migrations/202612050001_bookverse_sync.sql` has been applied to the configured Supabase project. Sync merges records and currently does not propagate deletions.
+Optional email/Google sign-in and manual cloud sync are wired into Dashboard → Account. Sync uploads PDFs and library records only when the signed-in user presses its button. The migration in `supabase/migrations/202612050001_bookverse_sync.sql` has been applied to the configured Supabase project. Sync merges records and currently does not propagate deletions. Privacy and Terms pages are available at `/privacy` and `/terms`.
 
 ## Account sign-in setup
 
@@ -123,7 +124,7 @@ pointer-events:none for select/highlight/underline/strike, so text selection is 
 Files: `lib/gemini/prompts.ts`, `lib/gemini/retrieve.ts`, `app/api/ai/study/route.ts`,
 `hooks/useAiCompanion.ts`, `components/ai-assistant/AiCompanionPanel.tsx`
 
-- NEW route `POST /api/ai/study` — your existing `/api/ai/route.ts` is untouched.
+- Route `POST /api/ai/study` powers current AI features. The obsolete earlier `/api/ai` endpoint has been removed.
 - Key stays server-side (`GEMINI_API_KEY`), model from `GEMINI_MODEL` (default `gemini-2.5-flash` if unset).
 - Server validates action/size limits; answers are grounded in the supplied page text, say so when info is missing,
   and may only cite `[Page N]` labels that were actually sent.

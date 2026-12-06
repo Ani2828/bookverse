@@ -241,6 +241,11 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
         )}
       </div>
 
+      {showDashboardLink && <footer className="mx-auto mt-12 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
+        <span>BOOKVERSE · Your reading stays in your hands.</span>
+        <nav aria-label="Legal" className="flex gap-4"><Link href="/privacy" className="underline-offset-2 hover:underline">Privacy</Link><Link href="/terms" className="underline-offset-2 hover:underline">Terms</Link></nav>
+      </footer>}
+
       {editingBook && (
         <div className="fixed inset-0 z-[180] grid place-items-center bg-black/65 p-4">
           <form role="dialog" aria-modal="true" aria-labelledby="edit-book-title" onSubmit={(event) => void saveBookDetails(event)} className="w-full max-w-md rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-5 text-[var(--workspace-fg)] shadow-2xl sm:p-6">

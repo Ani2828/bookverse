@@ -1,8 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 import { LIMITS, SYSTEM_INSTRUCTION, buildPrompt, isAiAction, type AiRequest, type ContextChunk } from "@/lib/gemini/prompts";
+import { isSameOriginJsonRequest } from "@/lib/supabase/server-auth";
 
 // Server-only. The key is read from process.env and never sent to the browser.
 export const maxDuration = 60;
+const MAX_REQUEST_BYTES = 640_000;
 
 function bad(message: string, status = 400) {
   return Response.json({ error: message }, { status });
@@ -43,12 +45,17 @@ function parse(body: unknown): AiRequest | string {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginJsonRequest(request)) return bad("This AI request could not be verified.", 403);
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return bad("The AI companion is not configured on the server.", 503);
 
   let body: unknown;
   try {
-    body = await request.json();
+    const contentLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) return bad("This study request is too large. Select fewer pages and try again.", 413);
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > MAX_REQUEST_BYTES) return bad("This study request is too large. Select fewer pages and try again.", 413);
+    body = JSON.parse(raw);
   } catch {
     return bad("Invalid JSON.");
   }
@@ -60,7 +67,7 @@ export async function POST(request: Request) {
     const res = await ai.models.generateContent({
       model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
       contents: buildPrompt(parsed),
-      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.3 },
+      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.3, maxOutputTokens: 1800 },
     });
     const answer = res.text?.trim();
     if (!answer) return bad("The AI returned no answer. Try again.", 502);
