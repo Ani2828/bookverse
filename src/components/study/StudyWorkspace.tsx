@@ -156,7 +156,7 @@ export function StudyWorkspace({ books, loadPdfFile, onOpenLibrary }: {
   }
 
   return (
-    <section className="mx-auto max-w-6xl" aria-label="Study workspace">
+    <section className="bookverse-study-workspace mx-auto max-w-6xl" aria-label="Study workspace">
       <p className="text-sm text-[var(--workspace-muted)]">Learn from your library</p>
       <h1 className="mt-1 font-serif text-3xl font-bold">Study workspace</h1>
       <p className="mt-2 max-w-2xl text-sm text-[var(--workspace-muted)]">Create flashcards, a quick quiz, revision notes, or key terms from up to 20 pages of one of your books at a time.</p>
@@ -188,7 +188,7 @@ export function StudyWorkspace({ books, loadPdfFile, onOpenLibrary }: {
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {actions.map(({ id, label, detail, icon: Icon }) => (
-              <button key={id} type="button" disabled={!!loadingAction} onClick={() => void generate(id)} className="flex min-h-24 items-center gap-3 rounded-2xl p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-wait disabled:opacity-60" style={{ backgroundColor: "var(--workspace-surface)", color: "var(--workspace-fg)" }}>
+              <button key={id} type="button" disabled={!!loadingAction} onClick={() => void generate(id)} className="bookverse-study-action flex min-h-24 items-center gap-3 rounded-2xl p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-wait disabled:opacity-60" style={{ backgroundColor: "var(--workspace-surface)", color: "var(--workspace-fg)" }}>
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-400/20 text-[var(--workspace-accent)]">{loadingAction === id ? <Loader2 size={19} className="animate-spin" /> : <Icon size={19} />}</span>
                 <span><span className="block font-medium">{label}</span><span className="mt-0.5 block text-xs text-[var(--workspace-muted)]">{loadingAction === id ? "Preparing your pages…" : detail}</span></span>
               </button>
@@ -257,3 +257,4 @@ export function StudyWorkspace({ books, loadPdfFile, onOpenLibrary }: {
     </section>
   );
 }
+
