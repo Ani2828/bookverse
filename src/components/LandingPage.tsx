@@ -79,9 +79,11 @@ function ReadingLoop() {
       <ol className="landing-loop-steps">
         {readingSteps.map(({ icon: Icon, label, detail }, index) => (
           <li key={label} className={`landing-loop-step landing-loop-step-${index + 1}`}>
-            <span className="landing-loop-step-icon"><Icon size={18} strokeWidth={1.7} /></span>
-            <span className="landing-loop-step-copy"><b>{label}</b><small>{detail}</small></span>
-            <span className="landing-loop-step-number">0{index + 1}</span>
+            <span className="landing-orbit-book">
+              <span className="landing-loop-step-icon"><Icon size={18} strokeWidth={1.7} /></span>
+              <span className="landing-loop-step-copy"><b>{label}</b><small>{detail}</small></span>
+              <span className="landing-loop-step-number">0{index + 1}</span>
+            </span>
           </li>
         ))}
       </ol>
