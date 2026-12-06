@@ -16,6 +16,7 @@
 # next.js
 /.next/
 /out/
+/public/pdf.worker.min.mjs
 
 # production
 /build
@@ -48,3 +49,4 @@ next-env.d.ts
 /android/local.properties
 /android/build/
 /android/app/build/
+
