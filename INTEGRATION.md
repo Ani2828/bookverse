@@ -1,7 +1,7 @@
 # BOOKVERSE — Local module integration notes
 
 The supplied modules are now copied into this project and connected to the main app.
-The durable bookshelf is the home screen. `/dashboard` is a six-section workspace (Home, My Library, Study, Bookmarks, Account, Settings) that reads and writes the same IndexedDB library; My Library embeds the same bookshelf and collections.
+The product landing page is the public home screen. `/library` opens the durable local bookshelf; `/dashboard` is a six-section workspace (Home, My Library, Study, Bookmarks, Account, Settings) that reads and writes the same IndexedDB library; My Library embeds the same bookshelf and collections.
 The reader uses IndexedDB for local book files, bookmarks, annotations and reading sessions.
 Reader settings are stored in localStorage. Library sync is optional and user-triggered from Account after applying the Supabase migration.
 

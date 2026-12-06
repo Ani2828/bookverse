@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <article className="mx-auto max-w-3xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone-300 pb-5">
           <div><p className="font-serif text-2xl font-bold">BOOKVERSE</p><h1 className="mt-1 font-serif text-3xl font-bold">Privacy</h1></div>
-          <Link href="/" className="rounded-full border border-stone-400 px-4 py-2 text-sm hover:bg-white/60">Back to bookshelf</Link>
+          <Link href="/library" className="rounded-full border border-stone-400 px-4 py-2 text-sm hover:bg-white/60">Back to bookshelf</Link>
         </header>
         <p className="text-sm text-stone-600">Effective December 6, 2026</p>
         <p className="mt-4 leading-7">BOOKVERSE is designed to keep your reading library on your device unless you choose to use cloud sync or an AI feature. This notice describes the current app behavior.</p>

@@ -24,7 +24,7 @@ When you choose an AI action, BOOKVERSE sends extracted text from the selected p
 
 Optional email/password and Google sign-in are available when Supabase is configured and the Google provider is enabled. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to `.env.local`, then restart the app. Sign-in is never required. After applying `supabase/migrations/202612050001_bookverse_sync.sql`, a signed-in user can manually sync the local library from Account; PDFs and reading data are uploaded only when that button is pressed. Sync merges records and does not propagate deletions yet. Phone login is not available because it needs an SMS provider.
 
-The web app is PWA-installable and is deployed at [bookverse-alpha-henna.vercel.app](https://bookverse-alpha-henna.vercel.app). Read the in-app [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy) and [Terms of use](https://bookverse-alpha-henna.vercel.app/terms) before sharing it publicly.
+The web app opens on a product welcome page; the bookshelf is at `/library` and the study dashboard is at `/dashboard`. It is PWA-installable and deployed at [bookverse-alpha-henna.vercel.app](https://bookverse-alpha-henna.vercel.app). Read the in-app [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy) and [Terms of use](https://bookverse-alpha-henna.vercel.app/terms) before sharing it publicly.
 
 ## Deployments
 
