@@ -18,12 +18,12 @@ export function BookCard({ book, onOpen, onToggleFavorite, onDelete, onEdit }: P
   const progress = book.pageCount > 0 ? Math.min(100, Math.round((book.lastPage / book.pageCount) * 100)) : 0;
 
   return (
-    <div className="group relative w-40 shrink-0">
+    <div className="bookverse-book-card group relative w-40 shrink-0">
       <button
         type="button"
         onClick={() => onOpen(book)}
         aria-label={`Open ${book.title}`}
-        className="block w-full text-left outline-none"
+        className="bookverse-book-trigger block w-full text-left outline-none"
       >
         <div className="bookverse-book-stage group-focus-visible:ring-2 group-focus-visible:ring-amber-300">
           <div className="bookverse-book-model">
@@ -85,3 +85,4 @@ export function BookCard({ book, onOpen, onToggleFavorite, onDelete, onEdit }: P
     </div>
   );
 }
+
