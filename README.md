@@ -26,6 +26,10 @@ Optional email/password and Google sign-in are available when Supabase is config
 
 The web app is PWA-installable and is deployed at [bookverse-alpha-henna.vercel.app](https://bookverse-alpha-henna.vercel.app). Read the in-app [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy) and [Terms of use](https://bookverse-alpha-henna.vercel.app/terms) before sharing it publicly.
 
+## Deployments
+
+The GitHub repository is connected to Vercel, with `main` set as the production branch. Merging changes into `main` triggers a production deployment. Production service keys belong in Vercel's Production environment variables; never commit them to GitHub.
+
 ## Android APK
 
 A debug-signed Android APK is available at `artifacts/BOOKVERSE-debug.apk`. It opens the deployed BOOKVERSE site inside an Android app shell, so an internet connection is required. The app uses the same live site and does not bundle a separate offline copy.
