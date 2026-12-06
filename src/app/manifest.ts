@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "BOOKVERSE — Books, notes, and study",
     short_name: "BOOKVERSE",
-    description: "Your local PDF bookshelf and study workspace.",
+    description: "A thoughtful PDF reading room for books, notes, and study.",
     start_url: "/",
     scope: "/",
     display: "standalone",

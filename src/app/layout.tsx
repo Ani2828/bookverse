@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BOOKVERSE — Your books, notes, and AI companion",
-  description: "A personal academic PDF bookshelf, reading room, and study workspace.",
+  title: "BOOKVERSE — Read deeply. Remember more.",
+  description: "A beautiful PDF reading room with notes, page turns, and an AI study companion grounded in your book.",
   applicationName: "BOOKVERSE",
   icons: {
     icon: [{ url: "/bookverse-icon.svg", type: "image/svg+xml" }],

@@ -115,7 +115,7 @@ export default function DashboardPage() {
             </button>
           ))}
         </nav>
-        <Link href="/" className="mt-8 inline-block rounded-lg px-4 py-2 text-sm text-[var(--workspace-muted)] hover:bg-black/5">← Bookshelf</Link>
+        <Link href="/library" className="mt-8 inline-block rounded-lg px-4 py-2 text-sm text-[var(--workspace-muted)] hover:bg-black/5">← Bookshelf</Link>
       </aside>
 
       <main className="bookverse-dashboard-main w-full min-w-0 max-w-full flex-1 overflow-x-clip p-4 sm:p-8">
