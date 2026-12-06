@@ -5,7 +5,9 @@ import {
   Bookmark,
   BookOpen,
   Brain,
+  Clock3,
   Highlighter,
+  Layers3,
   LockKeyhole,
   Sparkles,
   Upload,
@@ -27,25 +29,79 @@ const features = [
     tone: "blue",
   },
   {
-    icon: Brain,
+    icon: Clock3,
     number: "03",
-    title: "Turn reading into recall",
-    description: "Ask about your book, then make flashcards, quizzes, notes, or key terms from a longer passage.",
+    title: "Keep your place, effortlessly",
+    description: "Your reading progress stays with each book, so you can return to the page and moment you left.",
     tone: "rose",
+  },
+  {
+    icon: Bookmark,
+    number: "04",
+    title: "Save the pages that matter",
+    description: "Bookmark meaningful passages and keep your notes and annotations close to the original page.",
+    tone: "sage",
+  },
+  {
+    icon: Layers3,
+    number: "05",
+    title: "Build a complete study kit",
+    description: "Create flashcards, quick quizzes, revision notes, and key terms from the pages you choose.",
+    tone: "gold",
+  },
+  {
+    icon: Sparkles,
+    number: "06",
+    title: "Answers that start with your book",
+    description: "Get an AI companion response grounded in the selected pages, whenever you ask for help.",
+    tone: "violet",
   },
 ];
 
-const steps = [
-  { icon: Upload, label: "Bring a PDF", detail: "Choose a book already on your device." },
-  { icon: BookOpen, label: "Read your way", detail: "Flip pages, keep your place, and mark what matters." },
-  { icon: Sparkles, label: "Make it stick", detail: "Ask the companion or build a study set when you need one." },
+const readingSteps = [
+  { icon: Upload, label: "Add a PDF", detail: "Bring a book from your device." },
+  { icon: BookOpen, label: "Read deeply", detail: "Flip pages and pick up where you left off." },
+  { icon: Highlighter, label: "Mark ideas", detail: "Highlight, sketch, and keep notes in context." },
+  { icon: Sparkles, label: "Ask BOOKVERSE AI", detail: "Get answers grounded in your selected pages." },
+  { icon: Brain, label: "Make it stick", detail: "Build flashcards, quizzes, and revision notes." },
 ];
+
+function ReadingLoop() {
+  return (
+    <div className="landing-loop-stage" aria-label="Five-step BOOKVERSE reading journey">
+      <div className="landing-loop-orbit" aria-hidden="true"><span /><span /></div>
+      <div className="landing-loop-core">
+        <span className="landing-loop-core-mark"><BookOpen size={28} strokeWidth={1.5} /></span>
+        <b>BOOKVERSE</b>
+        <small>READ · THINK · REMEMBER</small>
+        <span className="landing-loop-core-glint" aria-hidden="true" />
+      </div>
+      <ol className="landing-loop-steps">
+        {readingSteps.map(({ icon: Icon, label, detail }, index) => (
+          <li key={label} className={`landing-loop-step landing-loop-step-${index + 1}`}>
+            <span className="landing-loop-step-icon"><Icon size={18} strokeWidth={1.7} /></span>
+            <span className="landing-loop-step-copy"><b>{label}</b><small>{detail}</small></span>
+            <span className="landing-loop-step-number">0{index + 1}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="landing-loop-caption"><span /> YOUR IDEAS, CONNECTED FROM PAGE ONE</p>
+    </div>
+  );
+}
 
 function BookPreview() {
   return (
     <div className="landing-visual" aria-label="Illustration of a book open to a page with a highlighted passage and a study note" role="img">
       <div className="landing-visual-orbit landing-visual-orbit-one" />
       <div className="landing-visual-orbit landing-visual-orbit-two" />
+      <div className="landing-cover-stack" aria-hidden="true">
+        <div className="landing-mini-cover landing-mini-cover-back"><span>THE ART OF</span><b>FOCUS</b><i>small rituals, big ideas</i></div>
+        <div className="landing-mini-cover landing-mini-cover-front"><span>BOOKVERSE FIELD NOTES</span><b>READ<br />WONDER<br /><em>REPEAT.</em></b><i>VOL. 01 — YOURS</i></div>
+      </div>
+      <div className="landing-visual-sparkle landing-sparkle-one" aria-hidden="true">✳</div>
+      <div className="landing-visual-sparkle landing-sparkle-two" aria-hidden="true">✦</div>
+      <div className="landing-visual-sparkle landing-sparkle-three" aria-hidden="true">✧</div>
       <div className="landing-floating-label landing-label-top"><span className="landing-label-dot" /> YOUR READING ROOM <span>01 / 04</span></div>
       <div className="landing-book">
         <div className="landing-book-page landing-book-left">
@@ -102,8 +158,8 @@ export default function LandingPage() {
           <h1>Make your next<br className="hidden sm:block" /> great idea <em>stick.</em></h1>
           <p className="landing-hero-description">A reading room for the books that make you think. Read your PDFs like real books, keep your notes close, and study with an AI companion that knows the pages you are on.</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/library" className="landing-primary-cta">Open your bookshelf <ArrowRight size={17} /></Link>
-            <Link href="#how-it-works" className="landing-secondary-cta">Take a look <ArrowDown size={15} /></Link>
+            <Link href="/library" className="landing-primary-cta">Go to your bookshelf <ArrowRight size={17} /></Link>
+            <Link href="#how-it-works" className="landing-secondary-cta">See how it works <ArrowDown size={15} /></Link>
           </div>
           <div className="landing-trust-line"><span className="landing-trust-icon"><LockKeyhole size={15} /></span><span><b>Start without an account.</b> Your PDFs stay on this device unless you choose to sync.</span></div>
           <div className="landing-proof-row"><div className="landing-proof-seal"><BookOpen size={15} /></div><p>Made for <b>slow reading</b> and <b>deep learning.</b></p><span className="landing-proof-divider" /><span className="landing-proof-note">WEB · DESKTOP · MOBILE</span></div>
@@ -131,11 +187,7 @@ export default function LandingPage() {
       <section id="how-it-works" className="landing-process-section relative z-[1] scroll-mt-8 px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
           <div><p className="landing-eyebrow"><span /> A SIMPLE WAY BACK TO FOCUS</p><h2>PDF in.<br />Ideas <em>that stay.</em></h2><p className="mt-5 max-w-md text-sm leading-7 text-[#c5bcae]">Start with a book you already have. No complicated setup, and no account required to begin reading.</p><Link href="/library" className="landing-inline-link">Start with your shelf <ArrowRight size={16} /></Link></div>
-          <div className="landing-steps">
-            {steps.map(({ icon: Icon, label, detail }, index) => (
-              <div key={label} className="landing-step"><span className="landing-step-number">0{index + 1}</span><span className="landing-step-icon"><Icon size={18} /></span><div><h3>{label}</h3><p>{detail}</p></div><ArrowRight className="landing-step-arrow" size={17} /></div>
-            ))}
-          </div>
+          <ReadingLoop />
         </div>
       </section>
 
@@ -158,3 +210,4 @@ export default function LandingPage() {
     </main>
   );
 }
+
