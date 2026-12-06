@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171412" />
+    <title>BOOKVERSE</title>
+    <script>
+      const bookverseUrl = 'https://bookverse-alpha-henna.vercel.app';
+      if (navigator.onLine) window.location.replace(bookverseUrl);
+      window.addEventListener('online', () => window.location.replace(bookverseUrl), { once: true });
+    </script>
+  </head>
+  <body>
+    <main style="font-family: system-ui, sans-serif; padding: 2rem; color: #f6ead1; background: radial-gradient(ellipse at top, #463624 0, #171412 62%); min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; text-align: center">
+      <section style="max-width: 28rem; padding: 2rem; border: 1px solid #6b5637; border-radius: 1.5rem; background: #201c18">
+        <h1 style="margin: 0; font-family: Georgia, serif; font-size: 2rem">BOOKVERSE</h1>
+        <p style="color: #d9c9a9; line-height: 1.6">Opening your reading workspace…</p>
+        <a href="https://bookverse-alpha-henna.vercel.app" style="display: inline-block; padding: .8rem 1.2rem; border-radius: 999px; background: #ffb800; color: #21180a; font-weight: 700; text-decoration: none">Open BOOKVERSE</a>
+      </section>
+    </main>
+  </body>
+</html>
