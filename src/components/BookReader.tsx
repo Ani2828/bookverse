@@ -156,10 +156,9 @@ export default function BookReader({
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-          "pdfjs-dist/build/pdf.worker.min.mjs",
-          import.meta.url
-        ).toString();
+        // Load the same version-matched static worker used by the PDF importer.
+        // Bundled worker URLs can be rewritten into an invalid module URL on Vercel.
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
         loadingTask = pdfjs.getDocument({ url });
         const loaded = await loadingTask.promise;
@@ -937,3 +936,4 @@ export default function BookReader({
     </div>
   );
 }
+
