@@ -173,11 +173,13 @@ export default function LandingPage() {
             <div><p className="landing-eyebrow"><span /> YOUR BOOKS, WITH ROOM TO THINK</p><h2>More than a place<br className="hidden sm:block" /> to keep <em>pages.</em></h2></div>
             <p className="max-w-lg text-sm leading-7 text-[#c5bcae] md:justify-self-end">Bring your reading and your study flow together. Every feature stays close to the book, so you can spend less time switching tools and more time understanding.</p>
           </div>
-          <div className="mt-10 grid gap-3 md:grid-cols-3">
+          <div className="landing-feature-grid mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {features.map(({ icon: Icon, number, title, description, tone }) => (
               <article key={number} className={`landing-feature-card landing-feature-${tone}`}>
-                <div className="flex items-start justify-between"><span className="landing-feature-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="landing-feature-number">{number}</span></div>
+                <span className="landing-feature-art" aria-hidden="true"><Icon size={58} strokeWidth={1.1} /></span>
+                <div className="landing-feature-topline"><span className="landing-feature-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="landing-feature-number">{number} <i> / 06</i></span></div>
                 <h3>{title}</h3><p>{description}</p>
+                <span className="landing-feature-link" aria-hidden="true">EXPLORE <ArrowRight size={13} /></span>
               </article>
             ))}
           </div>
@@ -191,13 +193,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="landing-privacy-section relative z-[1] px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
-        <div className="landing-privacy-card mx-auto flex max-w-7xl flex-col gap-5 rounded-3xl p-6 sm:p-8 md:flex-row md:items-center md:justify-between lg:px-10">
-          <div className="flex max-w-2xl items-start gap-4"><span className="landing-privacy-icon"><LockKeyhole size={20} /></span><div><p className="landing-eyebrow">YOUR READING, YOUR CHOICE</p><h2 className="mt-2 font-serif text-2xl font-semibold sm:text-3xl">Private by default. Helpful when you ask.</h2><p className="mt-3 text-sm leading-6 text-[#c5bcae]">Books stay in this browser unless you manually sync. AI only receives the selected text and page excerpts when you ask it a question or create study material.</p></div></div>
-          <Link href="/privacy" className="landing-privacy-link">Read the privacy details <ArrowRight size={15} /></Link>
-        </div>
-      </section>
-
       <section className="landing-end relative z-[1] mx-auto max-w-7xl px-5 pb-20 pt-14 text-center sm:px-8 lg:px-12 lg:pb-24">
         <div className="landing-end-glow" aria-hidden="true" /><p className="landing-eyebrow justify-center"><span /> YOUR NEXT CHAPTER STARTS HERE</p><h2>Bring a book.<br /><em>Leave with an idea.</em></h2><p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#c5bcae]">Open your shelf, add a PDF, and make it a place you want to return to.</p><Link href="/library" className="landing-primary-cta mt-8">Step into BOOKVERSE <ArrowRight size={17} /></Link>
       </section>
@@ -205,7 +200,7 @@ export default function LandingPage() {
       <footer className="landing-footer relative z-[1] mx-auto flex max-w-7xl flex-col gap-5 border-t border-white/10 px-5 py-7 text-xs text-[#aaa194] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
         <Link href="/" className="landing-footer-brand"><BookOpen size={17} /> BOOKVERSE <span>· Made for curious minds.</span></Link>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2"><Link href="/library">Your shelf</Link><Link href="/dashboard">Study workspace</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
-        <span>© 2026 BOOKVERSE</span>
+        <span>Library photo by <a className="underline decoration-white/20 underline-offset-2" href="https://unsplash.com/photos/a-room-with-a-lot-of-tables-and-chairs-mIH5oVXEFxc" target="_blank" rel="noreferrer">Dagerotip_ / Unsplash</a> · © 2026 BOOKVERSE</span>
       </footer>
     </main>
   );
