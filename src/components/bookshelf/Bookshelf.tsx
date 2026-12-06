@@ -124,8 +124,8 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
     }`;
 
   return (
-    <section className="min-h-screen px-4 py-8 sm:px-8" aria-label="Your bookshelf" data-bookverse-shell="bookshelf" data-theme={settings.mode} style={workspaceThemeVars(settings)}>
-      <header className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4">
+    <section className="bookverse-library-shell min-h-screen px-4 py-8 sm:px-8" aria-label="Your bookshelf" data-bookverse-shell="bookshelf" data-theme={settings.mode} style={workspaceThemeVars(settings)}>
+      <header className="bookverse-library-header mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-bold tracking-wide">BOOKVERSE</h1>
           <p className="text-sm text-[var(--workspace-muted)]">Your books. Your notes. Your AI companion.</p>
@@ -174,7 +174,7 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
           </p>
         )}
 
-        <div className="mb-8 flex flex-wrap gap-6 text-sm text-[var(--workspace-muted)]">
+        <div className="bookverse-library-stats mb-8 flex flex-wrap gap-6 text-sm text-[var(--workspace-muted)]">
           <span className="inline-flex items-center gap-2"><Library size={16} /> {lib.books.length} book{lib.books.length === 1 ? "" : "s"}</span>
           <span className="inline-flex items-center gap-2"><Clock size={16} /> {formatDuration(lib.totalSeconds)} read in total</span>
         </div>
@@ -190,7 +190,7 @@ export function Bookshelf({ onOpenBook, showDashboardLink = true }: Props) {
           </div>
         )}
 
-        <div className="mb-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Collections">
+        <div className="bookverse-collection-tabs mb-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Collections">
           <button role="tab" aria-selected={collection === "all"} className={chip(collection === "all")} onClick={() => setCollection("all")}>All books</button>
           <button role="tab" aria-selected={collection === "favorites"} className={chip(collection === "favorites")} onClick={() => setCollection("favorites")}>
             <Star size={14} /> Favorites
