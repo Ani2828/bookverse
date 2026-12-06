@@ -1,0 +1,170 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Bookmark, BookOpen, Brain, Clock3, Home, Library, Settings, UserRound } from "lucide-react";
+import BookReader from "@/components/BookReader";
+import { Bookshelf } from "@/components/bookshelf/Bookshelf";
+import { StudyWorkspace } from "@/components/study/StudyWorkspace";
+import { AccountWorkspace } from "@/components/account/AccountWorkspace";
+import { ReaderSettingsPanel } from "@/components/reader/ReaderSettingsPanel";
+import { useLibrary } from "@/hooks/useLibrary";
+import { formatDuration } from "@/hooks/useReadingTimer";
+import { useReaderSettings, workspaceThemeVars } from "@/hooks/useReaderSettings";
+import * as db from "@/lib/library/db";
+import { createSemanticChunks } from "@/lib/pdf/chunking";
+import { processPdfFile } from "@/lib/pdf/pdfProcessor";
+import type { Bookmark as BookmarkRecord, BookRecord } from "@/types/library";
+import type { DocumentChunk, ProcessedPdf } from "@/types/pdf";
+
+type Section = "Home" | "My Library" | "Study" | "Bookmarks" | "Account" | "Settings";
+type SavedBookmark = BookmarkRecord & { title: string };
+type OpenBook = { record: BookRecord; url: string; document: ProcessedPdf; chunks: DocumentChunk[] };
+
+const sections: { name: Section; icon: typeof Home }[] = [
+  { name: "Home", icon: Home },
+  { name: "My Library", icon: Library },
+  { name: "Study", icon: Brain },
+  { name: "Bookmarks", icon: Bookmark },
+  { name: "Account", icon: UserRound },
+  { name: "Settings", icon: Settings },
+];
+
+export default function DashboardPage() {
+  const lib = useLibrary();
+  const { books, loadPdfFile, markOpened, updateBook } = lib;
+  const { settings, update } = useReaderSettings();
+  const [active, setActive] = useState<Section>("Home");
+  const [bookmarks, setBookmarks] = useState<SavedBookmark[]>([]);
+  const [openBook, setOpenBook] = useState<OpenBook | null>(null);
+  const [opening, setOpening] = useState("");
+  const [error, setError] = useState("");
+  const lastPage = useRef(1);
+
+  useEffect(() => {
+    if (!openBook?.url) return;
+    return () => URL.revokeObjectURL(openBook.url);
+  }, [openBook?.url]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all(books.map(async (book) =>
+      (await db.listBookmarks(book.id)).map((bookmark) => ({ ...bookmark, title: book.title }))
+    )).then((rows) => {
+      if (!cancelled) setBookmarks(rows.flat().sort((a, b) => b.createdAt - a.createdAt));
+    });
+    return () => { cancelled = true; };
+  }, [books]);
+
+  const openStoredBook = useCallback(async (record: BookRecord, blob: Blob, page = record.lastPage) => {
+    setOpening(record.title);
+    setError("");
+    lastPage.current = page;
+    try {
+      const file = new File([blob], record.fileName, { type: "application/pdf" });
+      const document = await processPdfFile(file);
+      const chunks = createSemanticChunks(
+        document.pages.filter((item) => !item.needsOcr && item.text.trim()),
+        record.id,
+        { targetTokens: 600, minTokens: 150, maxTokens: 850, overlapTokens: 60 },
+      );
+      setOpenBook({ record: { ...record, lastPage: page }, url: URL.createObjectURL(blob), document, chunks });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not open this PDF.");
+    } finally {
+      setOpening("");
+    }
+  }, []);
+
+  const openSavedBook = useCallback(async (book: BookRecord, page = book.lastPage) => {
+    const file = await loadPdfFile(book.id);
+    if (!file) {
+      setError("This PDF is missing from local storage. Please upload it again.");
+      return;
+    }
+    await markOpened(book.id);
+    await openStoredBook(book, file, page);
+  }, [loadPdfFile, markOpened, openStoredBook]);
+
+  const closeReader = useCallback(async () => {
+    if (openBook) await updateBook(openBook.record.id, { lastPage: lastPage.current });
+    setOpenBook(null);
+  }, [updateBook, openBook]);
+
+  const openBookId = openBook?.record.id;
+  const saveReaderProgress = useCallback((page: number) => {
+    lastPage.current = page;
+    if (openBookId) void updateBook(openBookId, { lastPage: page });
+  }, [updateBook, openBookId]);
+
+  return (
+    <div className="min-h-screen md:flex" data-bookverse-shell="dashboard" data-theme={settings.mode} style={workspaceThemeVars(settings)}>
+      <aside className="border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-5 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
+        <div className="mb-8 flex items-center gap-3">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#6b4423] text-amber-50"><BookOpen size={21} /></div>
+          <div><p className="font-serif text-xl font-bold">BOOKVERSE</p><p className="text-xs text-[var(--workspace-muted)]">Reading workspace</p></div>
+        </div>
+        <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--workspace-muted)]">Workspace</p>
+        <nav aria-label="Dashboard sections" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-col">
+          {sections.map(({ name, icon: Icon }) => (
+            <button key={name} type="button" onClick={() => setActive(name)} aria-current={active === name ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left transition ${active === name ? "bg-amber-400 font-semibold text-stone-900" : "text-[var(--workspace-muted)] hover:bg-black/5"}`}>
+              <Icon size={18} /> {name}
+              {name === "Bookmarks" && bookmarks.length > 0 && <span className="ml-auto rounded-full bg-[#6b4423] px-2 py-0.5 text-xs text-white">{bookmarks.length}</span>}
+            </button>
+          ))}
+        </nav>
+        <Link href="/" className="mt-8 inline-block rounded-lg px-4 py-2 text-sm text-[var(--workspace-muted)] hover:bg-black/5">← Bookshelf</Link>
+      </aside>
+
+      <main className="bookverse-dashboard-main w-full min-w-0 max-w-full flex-1 overflow-x-clip p-4 sm:p-8">
+        {active === "Home" && (
+          <section className="mx-auto max-w-6xl">
+            <p className="text-sm text-[var(--workspace-muted)]">Your reading space</p>
+            <h1 className="mt-1 font-serif text-3xl font-bold">Welcome back</h1>
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl p-5 shadow-sm" style={{ backgroundColor: "var(--workspace-surface)", color: "var(--workspace-fg)" }}><p className="text-sm text-[var(--workspace-muted)]">Books in your library</p><p className="mt-2 text-3xl font-semibold">{lib.books.length}</p></div>
+              <div className="rounded-2xl p-5 shadow-sm" style={{ backgroundColor: "var(--workspace-surface)", color: "var(--workspace-fg)" }}><p className="flex items-center gap-2 text-sm text-[var(--workspace-muted)]"><Clock3 size={15} /> Reading time</p><p className="mt-2 text-3xl font-semibold">{formatDuration(lib.totalSeconds)}</p></div>
+            </div>
+            <div className="mt-9 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-semibold">Continue reading</h2><button onClick={() => setActive("My Library")} className="text-sm font-medium text-[var(--workspace-accent)] hover:underline">Open My Library →</button></div>
+            {lib.recent.length ? <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {lib.recent.map((book) => <button key={book.id} type="button" onClick={() => void openSavedBook(book)} className="flex gap-4 rounded-2xl p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ backgroundColor: "var(--workspace-surface)", color: "var(--workspace-fg)" }}>
+                <Image src={book.coverDataUrl} alt="" width={80} height={112} unoptimized className="h-28 w-20 rounded-md object-cover shadow" />
+                <span className="min-w-0 self-center"><span className="block line-clamp-2 font-medium">{book.title}</span><span className="mt-2 block text-sm text-[var(--workspace-muted)]">Page {book.lastPage} of {book.pageCount || "—"}</span><span className="mt-3 block text-xs font-medium text-[var(--workspace-accent)]">Resume book →</span></span>
+              </button>)}
+            </div> : <p className="mt-4 rounded-2xl border border-dashed p-8 text-center text-[var(--workspace-muted)]" style={{ borderColor: "var(--workspace-border)" }}>Your reading history will appear here.</p>}
+          </section>
+        )}
+
+        {active === "My Library" && <Bookshelf showDashboardLink={false} onOpenBook={(book, file) => { void openStoredBook(book, file); }} />}
+
+        {active === "Study" && <StudyWorkspace books={lib.books} loadPdfFile={lib.loadPdfFile} onOpenLibrary={() => setActive("My Library")} />}
+
+        {active === "Account" && <AccountWorkspace />}
+
+        {active === "Bookmarks" && (
+          <section className="mx-auto max-w-5xl">
+            <h1 className="font-serif text-3xl font-bold">Bookmarks</h1>
+            <p className="mt-1 text-sm text-[var(--workspace-muted)]">Saved pages from your books</p>
+            {bookmarks.length ? <div className="mt-6 space-y-3">
+              {bookmarks.map((mark) => {
+                const book = lib.books.find((entry) => entry.id === mark.bookId);
+                return <div key={mark.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 shadow-sm" style={{ backgroundColor: "var(--workspace-surface)", color: "var(--workspace-fg)" }}>
+                  <div><p className="font-medium">{mark.label || mark.title}</p><p className="mt-1 text-sm text-[var(--workspace-muted)]">{mark.title} · Page {mark.page}</p></div>
+                  {book && <button type="button" onClick={() => void openSavedBook(book, mark.page)} className="rounded-full bg-amber-400 px-4 py-2 text-sm font-medium text-stone-900 hover:bg-amber-300">Open page</button>}
+                </div>;
+              })}
+            </div> : <p className="mt-6 rounded-2xl border border-dashed p-8 text-center text-[var(--workspace-muted)]" style={{ borderColor: "var(--workspace-border)" }}>Bookmarks you add in the reader will show up here.</p>}
+          </section>
+        )}
+
+        {active === "Settings" && <section className="mx-auto w-full max-w-6xl"><h1 className="mb-5 font-serif text-3xl font-bold">Settings</h1><ReaderSettingsPanel layout="page" settings={settings} onChange={update} /></section>}
+      </main>
+
+      {error && <div role="alert" className="fixed bottom-4 left-1/2 z-[150] max-w-xl -translate-x-1/2 rounded-xl bg-red-950 px-4 py-3 text-sm text-white shadow-xl">{error}<button className="ml-4 underline" onClick={() => setError("")}>Dismiss</button></div>}
+      {opening && <div className="fixed inset-0 z-[90] grid place-items-center bg-black/65 p-6 text-amber-50"><div className="rounded-2xl bg-stone-900 px-6 py-5 shadow-2xl">Preparing {opening}…</div></div>}
+      {openBook && <BookReader name={openBook.record.title} url={openBook.url} document={openBook.document} chunks={openBook.chunks} bookId={openBook.record.id} initialPage={openBook.record.lastPage} onPageChange={saveReaderProgress} onClose={() => { void closeReader(); }} />}
+    </div>
+  );
+}
