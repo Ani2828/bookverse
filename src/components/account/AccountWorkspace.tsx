@@ -79,7 +79,8 @@ export function AccountWorkspace() {
 
   const fieldClass = "w-full rounded-xl border bg-[var(--workspace-bg)] px-3 py-2.5 font-normal";
   return (
-    <section className="mx-auto max-w-3xl" aria-label="Account settings">
+    <section className="bookverse-dashboard-subpage mx-auto max-w-3xl" aria-label="Account settings">
+      <p className="bookverse-dashboard-kicker"><span /> YOUR READING, YOUR CHOICE</p>
       <p className="text-sm text-[var(--workspace-muted)]">Your choice, always</p><h1 className="mt-1 font-serif text-3xl font-bold">Account</h1>
       <p className="mt-2 max-w-2xl text-sm text-[var(--workspace-muted)]">Sign in if you want an account. You can keep using your bookshelf and reader without one.</p>
       <div className="mt-6 rounded-2xl border p-5 shadow-sm sm:p-6" style={{ borderColor: "var(--workspace-border)", backgroundColor: "var(--workspace-surface)" }}>
@@ -102,3 +103,4 @@ export function AccountWorkspace() {
     </section>
   );
 }
+
