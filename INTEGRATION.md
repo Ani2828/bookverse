@@ -43,7 +43,7 @@ Optional email sign-in and manual cloud sync are wired into Dashboard → Accoun
 
 ## Account sign-in setup
 
-Email/password, Google OAuth, and phone OTP use server routes and HttpOnly session cookies. Email confirmation and Google OAuth use Supabase PKCE: the short-lived verifier stays in an HttpOnly, same-site cookie, and only the one-time authorization code is exchanged by the server. Do not put provider secrets or a Supabase service-role key in the app's public environment variables.
+Email/password and Google OAuth use server routes and HttpOnly session cookies. Email confirmation and Google OAuth use Supabase PKCE: the short-lived verifier stays in an HttpOnly, same-site cookie, and only the one-time authorization code is exchanged by the server. Phone OTP is intentionally not shown because hosted Supabase requires an SMS provider even for test numbers. Do not put provider secrets or a Supabase service-role key in the app's public environment variables.
 
 The configured Supabase Auth URL settings should include:
 
@@ -52,9 +52,7 @@ The configured Supabase Auth URL settings should include:
 
 To enable Google sign-in, create a **Web application** OAuth client in Google Cloud Console. Add `https://adhobflhmyzttsreslji.supabase.co/auth/v1/callback` as its authorized redirect URI. In Supabase → Authentication → Sign In / Providers → Google, enable Google and enter the client ID and client secret. Keep the secret in Supabase only. The app's `/api/account/oauth` route handles the return to BOOKVERSE.
 
-To enable phone sign-in, enable Phone in Supabase Auth and configure an SMS provider (for example, Twilio) with that provider's account credentials and an OTP message template containing `{{ .Code }}`. SMS delivery may incur charges and the provider may require a verified destination number while in trial mode.
-
-The app-side code for both methods is ready, but provider logins cannot succeed until those dashboard credentials are supplied. The required Google client ID/secret and SMS provider credentials are intentionally not committed to this repository or `.env.example`.
+To enable phone OTP, a real SMS provider must be configured in Supabase Auth. Fixed test numbers avoid sending SMS, but Supabase still requires an SMS provider and those fixed codes are unsuitable for public sign-in. Phone login stays hidden until a provider is available. Provider secrets are intentionally not committed to this repository or `.env.example`.
 
 ## Hook-up (in your src/app/page.tsx or a client wrapper)
 ```tsx
