@@ -1,39 +1,131 @@
 # BOOKVERSE
+### A local-first PDF bookshelf and AI-powered study workspace
 
-BOOKVERSE is a local-first PDF bookshelf and study workspace built with Next.js. Books, reading progress, bookmarks, annotations, and saved study sets stay in this browser unless you manually sync them. When you choose an AI action, only extracted text and your question are sent for that request.
+[![CI](https://github.com/Ani2828/bookverse/actions/workflows/ci.yml/badge.svg)](https://github.com/Ani2828/bookverse/actions/workflows/ci.yml)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-blue?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+
+**Live demo:** https://bookverse-alpha-henna.vercel.app  
+**Repository:** https://github.com/Ani2828/bookverse
+
+BOOKVERSE is a web-based reading and learning workspace that brings a personal PDF library, reading tools, and AI-assisted study activities together. It is designed around a **local-first approach**: books and study data stay in the user's browser by default, while cloud sync and AI features are optional and user-initiated.
+
+## Why I built it
+
+Reading material, annotations, and revision notes are often scattered across different apps. BOOKVERSE aims to make studying from PDFs more organized by combining reading, personal knowledge capture, and revision tools in one place.
+
+## Key features
+
+- **Personal PDF library** — organize books, collections, favorites, covers, and reading progress.
+- **Integrated PDF reader** — read and navigate documents, save bookmarks, and create annotations.
+- **Focused reading experience** — themes, ambient audio, and focus mode.
+- **Study workspace** — create flashcards, quizzes, revision notes, and key terms.
+- **AI study assistance** — request help with selected document text and a question using Gemini.
+- **Optional account and sync** — Supabase email/password and Google sign-in, with manual library sync.
+- **Installable web app** — PWA support for adding BOOKVERSE to a device's home screen.
+
+## Tech stack
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript |
+| Styling and interaction | Tailwind CSS, Framer Motion |
+| PDF and document processing | PDF.js, Tesseract.js |
+| AI | Google Gemini API |
+| Authentication and optional cloud sync | Supabase |
+| Mobile packaging | Capacitor |
+| Quality checks | ESLint, GitHub Actions |
+
+## How it works
+
+1. The user adds PDFs to their library in the browser.
+2. Reading progress, bookmarks, annotations, and study material are stored locally in the browser.
+3. When the user explicitly requests an AI action, relevant extracted text and the question are sent to the configured Gemini service.
+4. If the user configures Supabase and signs in, they can manually start cloud sync from Account.
+
+**Privacy by design:** PDFs remain in browser storage unless the user chooses to sync them. AI requests send extracted text for the selected action. Review the [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy) before using the live app. Gemini's free API tier may use prompts and responses to improve Google products; do not submit sensitive or confidential material.
 
 ## Run locally
 
-```powershell
+### Prerequisites
+- Node.js 22 or later
+- npm
+
+### Setup
+
+```bash
+git clone https://github.com/Ani2828/bookverse.git
+cd bookverse
 npm install
+```
+
+Create a `.env.local` file in the project root if you want to enable optional integrations:
+
+```env
+# Required only for AI study actions
+GEMINI_API_KEY=your_gemini_api_key
+# Optional; defaults to gemini-2.5-flash
+GEMINI_MODEL=gemini-2.5-flash
+
+# Optional: Supabase authentication and manual cloud sync
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Create the production build with `npm run build`, then run it locally with `npm run start`.
+Open http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000). The bookshelf and reader work locally in the browser. To enable AI study actions, set `GEMINI_API_KEY` in `.env.local`; `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`.
+### Production checks
 
-When you choose an AI action, BOOKVERSE sends extracted text from the selected pages to the configured Gemini service. The PDF file itself remains in the browser's IndexedDB unless you manually sync it from Account. Review the [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy) before sharing the app; Gemini's free API tier may use prompts and responses to improve Google products, so don't submit sensitive material.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-## What is included
+The repository includes a GitHub Actions workflow that runs dependency installation, ESLint, and a production build on pushes to `main` and pull requests targeting `main`.
 
-- Local PDF library with searchable books, collections, favorites, covers, reading progress, and bookmarks
-- PDF reader with selectable text, annotations, themes, ambient audio, focus mode, and page turns
-- Dashboard with library, bookmarks, settings, and a Study workspace for flashcards, quizzes, revision notes, and key terms
-- Web app manifest for adding BOOKVERSE to a phone or desktop home screen
+## Live application
 
-Optional email/password and Google sign-in are available when Supabase is configured and the Google provider is enabled. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to `.env.local`, then restart the app. Sign-in is never required. After applying `supabase/migrations/202612050001_bookverse_sync.sql`, a signed-in user can manually sync the local library from Account; PDFs and reading data are uploaded only when that button is pressed. Sync merges records and does not propagate deletions yet. Phone login is not available because it needs an SMS provider.
+- [Open BOOKVERSE](https://bookverse-alpha-henna.vercel.app)
+- [PDF Library](https://bookverse-alpha-henna.vercel.app/library)
+- [Study Dashboard](https://bookverse-alpha-henna.vercel.app/dashboard)
+- [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy)
+- [Terms of use](https://bookverse-alpha-henna.vercel.app/terms)
 
-The web app opens on a product welcome page; the bookshelf is at `/library` and the study dashboard is at `/dashboard`. It is PWA-installable and deployed at [bookverse-alpha-henna.vercel.app](https://bookverse-alpha-henna.vercel.app). Read the in-app [Privacy notice](https://bookverse-alpha-henna.vercel.app/privacy) and [Terms of use](https://bookverse-alpha-henna.vercel.app/terms) before sharing it publicly.
+## Current limitations
 
-## Deployments
+- Cloud sync is manual and merges records; deletion propagation is not implemented yet.
+- Phone-number login is not available because an SMS provider has not been configured.
+- The Android debug APK is a web-app shell that loads the deployed site and therefore requires an internet connection. It is for testing, not a Play Store release.
+- AI-generated explanations can be inaccurate and should be reviewed.
 
-The GitHub repository is connected to Vercel, with `main` set as the production branch. Merging changes into `main` triggers a production deployment. Production service keys belong in Vercel's Production environment variables; never commit them to GitHub.
+## Android testing build
 
-## Android APK
+A debug APK is available at `artifacts/BOOKVERSE-debug.apk`. To build it locally, install Android Studio with an Android SDK and Java 21, then run:
 
-A debug-signed Android APK is available at `artifacts/BOOKVERSE-debug.apk`. It opens the deployed BOOKVERSE site inside an Android app shell, so an internet connection is required. The app uses the same live site and does not bundle a separate offline copy.
+```bash
+npx cap sync android
+npm run android:debug
+```
 
-To rebuild it, install Android Studio with an Android SDK and Java 21, run `npm install`, then run `npx cap sync android` and `npm run android:debug`. The debug APK is for direct installation and testing; Play Store publishing requires a separately signed release build.
+A Play Store release requires a separately signed release build.
 
-See [INTEGRATION.md](INTEGRATION.md) for architecture, current integration status, and the remaining external setup.
+## Project documentation
+
+- [Integration notes](INTEGRATION.md)
+- [Security policy](SECURITY.md)
+
+## Security
+
+Never commit API keys, passwords, service-role keys, or other credentials. Use local environment variables for development and your hosting provider's environment-variable settings for production. See [SECURITY.md](SECURITY.md) for reporting guidance.
+
+---
+
+*Built to make reading, organizing, and revising from PDFs feel like one connected workflow.*
