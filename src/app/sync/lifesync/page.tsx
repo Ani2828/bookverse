@@ -7,16 +7,18 @@ export default function LifeSyncBridgePage() {
   const { books, loading, error } = useLibrary();
   const [targetOrigin, setTargetOrigin] = useState("");
   const [shared, setShared] = useState(false);
-  const [hasOpener, setHasOpener] = useState(false);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("origin") || "";
+    let origin = "";
     try {
       const url = new URL(raw);
-      if (url.protocol === "http:" || url.protocol === "https:") setTargetOrigin(url.origin);
+      if (url.protocol === "http:" || url.protocol === "https:") origin = url.origin;
     } catch {
-      setTargetOrigin("");
+      origin = "";
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTargetOrigin(origin);
   }, []);
 
   function shareBooks() {
