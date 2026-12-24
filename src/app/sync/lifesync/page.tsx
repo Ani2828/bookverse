@@ -51,7 +51,7 @@ export default function LifeSyncBridgePage() {
         {shared ? (
           <p role="status" style={{ color: "#647b5d", fontSize: 14 }}>Your bookshelf has been sent to LifeSync. You can close this window.</p>
         ) : (
-          <button type="button" onClick={shareBooks} disabled={!targetOrigin || loading || !hasOpener} style={{ width: "100%", minHeight: 44, border: 0, borderRadius: 10, background: "#a46776", color: "white", fontSize: 14, fontWeight: 650, cursor: "pointer", opacity: !targetOrigin || loading || !window.opener ? 0.5 : 1 }}>
+          <button type="button" onClick={shareBooks} disabled={!targetOrigin || loading} style={{ width: "100%", minHeight: 44, border: 0, borderRadius: 10, background: "#a46776", color: "white", fontSize: 14, fontWeight: 650, cursor: "pointer", opacity: !targetOrigin || loading ? 0.5 : 1 }}>
             Share bookshelf with LifeSync
           </button>
         )}
