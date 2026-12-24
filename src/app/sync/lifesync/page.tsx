@@ -6,7 +6,8 @@ import { useLibrary } from "@/hooks/useLibrary";
 export default function LifeSyncBridgePage() {
   const { books, loading, error } = useLibrary();
   const [targetOrigin, setTargetOrigin] = useState("");
-  const [shared, setShared] = useState(false);\n  const [hasOpener, setHasOpener] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [hasOpener, setHasOpener] = useState(false);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("origin") || "";
